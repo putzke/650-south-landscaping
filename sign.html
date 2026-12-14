@@ -37,6 +37,7 @@
   #owner2{display:none}
   #codeInput{text-transform:uppercase;letter-spacing:4px;font-size:22px;font-weight:700;max-width:220px;text-align:center}
   .foot{font-size:12px;color:#6a7682;text-align:center;margin:18px 0}
+  .doctag{display:inline-block;background:#eef5fb;border:1px solid #cfe1f0;color:var(--blue);font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -52,7 +53,8 @@
   <!-- Splash: enter code -->
   <div id="splash" class="card" style="display:none">
     <h2>Open your document</h2>
-    <p class="muted">Enter the 5-character code printed in your letter to open and sign your document.</p>
+    <p style="margin:-4px 0 10px;font-weight:700;color:var(--blue);font-size:15px">Permission to Approach &amp; Construct authorization</p>
+    <p class="muted">Enter the 5-character code printed in your letter to open and sign your Approach &amp; Construct document.</p>
     <label for="codeInput">Your code</label>
     <input type="text" id="codeInput" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="•••••">
     <div id="splashErr" class="err" style="display:none"></div>
@@ -63,6 +65,7 @@
   <!-- Document + sign -->
   <div id="app" style="display:none">
     <div class="card">
+      <span class="doctag">Permission to Approach &amp; Construct</span>
       <h2 id="whoHdr">Your agreement</h2>
       <p class="muted" id="whoSub"></p>
       <p class="muted">Please review the document below, then sign and submit at the bottom. A copy goes to the Sunrise Engineering project team automatically; you can also request a copy for yourself.</p>
@@ -139,7 +142,6 @@ function hideAll(){ ['loading','fatal','splash','app','done'].forEach(x=>$(x).st
 function todayStr(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); }
 function showSplash(msg){ hideAll(); $('splash').style.display='block'; if(msg){ $('splashErr').textContent=msg; $('splashErr').style.display='block'; } $('codeInput').focus(); }
 
-// ---------- entry ----------
 async function start(){
   if (PARCEL && TOKEN) return openDoc('?action=agr&parcel='+encodeURIComponent(PARCEL)+'&t='+encodeURIComponent(TOKEN), false);
   if (CODE0)           { CODE = CODE0.toUpperCase(); return openDoc('?action=agr&code='+encodeURIComponent(CODE), false); }
@@ -166,7 +168,6 @@ async function openDoc(queryStr, fromSplash){
   }
 }
 
-// ---------- signature pads ----------
 function makePad(canvas, hint){
   const ctx = canvas.getContext('2d');
   let drawing=false, dirty=false, last=null;
@@ -201,7 +202,6 @@ async function renderPdf(bytes){
   }
 }
 
-// ---------- build the signed PDF (appended signature page) ----------
 async function buildSigned(){
   const { PDFDocument, StandardFonts, rgb } = PDFLib;
   const doc = await PDFDocument.load(ORIGINAL_BYTES.slice());
@@ -242,7 +242,6 @@ async function buildSigned(){
   return btoa(bin);
 }
 
-// ---------- submit ----------
 async function submit(){
   const e=$('formErr'); e.style.display='none';
   const err=m=>{ e.textContent=m; e.style.display='block'; window.scrollTo(0,document.body.scrollHeight); };
@@ -273,7 +272,6 @@ async function submit(){
   }
 }
 
-// ---------- wiring ----------
 document.addEventListener('click',ev=>{ const c=ev.target.closest('.clear'); if(c){ (c.dataset.pad==='1'?pad1:pad2).clear(); } });
 $('add2').addEventListener('click',()=>{ const o=$('owner2'); const show=o.style.display!=='block'; o.style.display=show?'block':'none'; $('add2').textContent=show?'– Remove second property owner':'+ Add a second property owner'; });
 $('wantCopy').addEventListener('change',e=>{ $('emailWrap').style.display=e.target.checked?'block':'none'; });
