@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>650 South — Sign Your Agreement</title>
+<title>650 South — Document Signing</title>
 <style>
   :root{ --blue:#1b4b7a; --ink:#1d2733; --line:#d6dde4; --bg:#eef2f5; }
   *{box-sizing:border-box}
@@ -16,6 +16,7 @@
   .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .card h2{margin:0 0 10px;font-size:16px;color:var(--blue)}
   .muted{color:#5a6775;font-size:13px}
+  .tip{background:#eef5fb;border:1px solid #cfe1f0;color:#1b4b7a;padding:11px 13px;border-radius:8px;font-size:13px;margin-top:14px}
   #pdf canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;display:block}
   label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
   input[type=text],input[type=tel],input[type=email]{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font-size:15px}
@@ -34,24 +35,38 @@
   .ok{background:#e7f6ec;border:1px solid #9bd5ac;color:#15663a;padding:16px;border-radius:8px}
   .center{text-align:center}
   #owner2{display:none}
+  #codeInput{text-transform:uppercase;letter-spacing:4px;font-size:22px;font-weight:700;max-width:220px;text-align:center}
   .foot{font-size:12px;color:#6a7682;text-align:center;margin:18px 0}
 </style>
 </head>
 <body>
 <header>
   <h1>Hurricane City · 650 South Roadway Improvements</h1>
-  <p>Property Owner Notice, Acknowledgment &amp; Temporary Construction Permission</p>
+  <p>Property Owner Document Signing</p>
 </header>
 
 <div class="wrap">
-  <div id="loading" class="card center muted">Loading your agreement…</div>
+  <div id="loading" class="card center muted">Loading…</div>
   <div id="fatal" class="card err" style="display:none"></div>
 
+  <!-- Splash: enter code -->
+  <div id="splash" class="card" style="display:none">
+    <h2>Open your document</h2>
+    <p class="muted">Enter the 5-character code printed in your letter to open and sign your document.</p>
+    <label for="codeInput">Your code</label>
+    <input type="text" id="codeInput" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="•••••">
+    <div id="splashErr" class="err" style="display:none"></div>
+    <button type="button" class="primary" id="openBtn" style="max-width:260px">Open my document</button>
+    <div class="tip"><strong>Signing is easiest on your phone.</strong> If your letter has a QR code, scan it with your phone's camera to jump straight to your document — no code to type, and signing with your finger is much easier than with a mouse.</div>
+  </div>
+
+  <!-- Document + sign -->
   <div id="app" style="display:none">
     <div class="card">
       <h2 id="whoHdr">Your agreement</h2>
       <p class="muted" id="whoSub"></p>
       <p class="muted">Please review the document below, then sign and submit at the bottom. A copy goes to the Sunrise Engineering project team automatically; you can also request a copy for yourself.</p>
+      <div class="tip">On a computer? Signing is easier on a phone — scan the QR code in your letter to finish there.</div>
       <div id="pdf"></div>
     </div>
 
@@ -61,20 +76,11 @@
       <label for="name1">Printed name</label>
       <input type="text" id="name1" autocomplete="name">
       <div class="row">
-        <div>
-          <label for="phone1">Phone</label>
-          <input type="tel" id="phone1" autocomplete="tel">
-        </div>
-        <div>
-          <label>Date</label>
-          <input type="text" id="date1" readonly>
-        </div>
+        <div><label for="phone1">Phone</label><input type="tel" id="phone1" autocomplete="tel"></div>
+        <div><label>Date</label><input type="text" id="date1" readonly></div>
       </div>
       <label>Signature <span class="muted">(draw with finger or mouse)</span></label>
-      <div class="pad-wrap">
-        <canvas class="sig" id="sig1"></canvas>
-        <span class="pad-hint" id="hint1">Sign here</span>
-      </div>
+      <div class="pad-wrap"><canvas class="sig" id="sig1"></canvas><span class="pad-hint" id="hint1">Sign here</span></div>
       <button type="button" class="clear" data-pad="1">Clear signature</button>
 
       <button type="button" class="toggle" id="add2">+ Add a second property owner</button>
@@ -85,20 +91,11 @@
         <label for="name2">Printed name</label>
         <input type="text" id="name2">
         <div class="row">
-          <div>
-            <label for="phone2">Phone</label>
-            <input type="tel" id="phone2">
-          </div>
-          <div>
-            <label>Date</label>
-            <input type="text" id="date2" readonly>
-          </div>
+          <div><label for="phone2">Phone</label><input type="tel" id="phone2"></div>
+          <div><label>Date</label><input type="text" id="date2" readonly></div>
         </div>
         <label>Signature</label>
-        <div class="pad-wrap">
-          <canvas class="sig" id="sig2"></canvas>
-          <span class="pad-hint" id="hint2">Sign here</span>
-        </div>
+        <div class="pad-wrap"><canvas class="sig" id="sig2"></canvas><span class="pad-hint" id="hint2">Sign here</span></div>
         <button type="button" class="clear" data-pad="2">Clear signature</button>
       </div>
     </div>
@@ -132,57 +129,60 @@
 const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycby3Mk3Zn6SL2dr27rvGGErzIGQsZpwcB42WwH28dppcRbPpLT7j-vnxR0QZUADXMWO6/exec';
 
 const qs = new URLSearchParams(location.search);
-const PARCEL = qs.get('parcel');
-const TOKEN  = qs.get('t');
-let ORIGINAL_BYTES = null;   // Uint8Array of the blank agreement
-let REC = null;
+let PARCEL = qs.get('parcel'), TOKEN = qs.get('t');
+const CODE0 = (qs.get('code') || '').trim();
+let CODE = '', ORIGINAL_BYTES = null, REC = null, pad1, pad2;
 
 const $ = id => document.getElementById(id);
-function fatal(m){ $('loading').style.display='none'; $('fatal').style.display='block'; $('fatal').textContent = m; }
+function fatal(m){ hideAll(); $('fatal').style.display='block'; $('fatal').textContent = m; }
+function hideAll(){ ['loading','fatal','splash','app','done'].forEach(x=>$(x).style.display='none'); }
 function todayStr(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); }
+function showSplash(msg){ hideAll(); $('splash').style.display='block'; if(msg){ $('splashErr').textContent=msg; $('splashErr').style.display='block'; } $('codeInput').focus(); }
+
+// ---------- entry ----------
+async function start(){
+  if (PARCEL && TOKEN) return openDoc('?action=agr&parcel='+encodeURIComponent(PARCEL)+'&t='+encodeURIComponent(TOKEN), false);
+  if (CODE0)           { CODE = CODE0.toUpperCase(); return openDoc('?action=agr&code='+encodeURIComponent(CODE), false); }
+  showSplash();
+}
+async function openDoc(queryStr, fromSplash){
+  try{
+    hideAll(); $('loading').style.display='block';
+    const res = await fetch(SUBMIT_URL + queryStr);
+    const j = await res.json();
+    if(!j.ok){ if(fromSplash) showSplash(j.error||'That code was not recognized.'); else fatal(j.error||'This document could not be loaded.'); return; }
+    REC = j; PARCEL = j.parcel || PARCEL; TOKEN = j.token || TOKEN;
+    ORIGINAL_BYTES = Uint8Array.from(atob(j.pdf), c=>c.charCodeAt(0));
+    $('whoHdr').textContent = j.name;
+    $('whoSub').textContent = 'Parcel ' + j.parcel + (j.address ? ' · ' + j.address : '');
+    $('date1').value = todayStr(); $('date2').value = todayStr();
+    hideAll(); $('app').style.display='block';
+    pad1 = makePad($('sig1'), $('hint1'));
+    pad2 = makePad($('sig2'), $('hint2'));
+    await renderPdf(ORIGINAL_BYTES.slice());
+  }catch(err){
+    if(fromSplash) showSplash('Could not reach the server. Please try again.');
+    else fatal('Could not reach the server. Please check your connection and try again. ('+err+')');
+  }
+}
 
 // ---------- signature pads ----------
 function makePad(canvas, hint){
   const ctx = canvas.getContext('2d');
   let drawing=false, dirty=false, last=null;
   function resize(){
-    const r = canvas.getBoundingClientRect();
-    const scale = window.devicePixelRatio||1;
+    const r = canvas.getBoundingClientRect(), scale = window.devicePixelRatio||1;
     canvas.width = r.width*scale; canvas.height = r.height*scale;
     ctx.scale(scale,scale); ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#10243a';
   }
-  setTimeout(resize,0); window.addEventListener('resize',()=>{ /* keep simple: no resize-redraw */ });
+  setTimeout(resize,0);
   function pos(e){ const r=canvas.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; }
-  function start(e){ e.preventDefault(); drawing=true; last=pos(e); if(hint)hint.style.display='none'; }
-  function move(e){ if(!drawing)return; e.preventDefault(); const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; dirty=true; }
-  function end(){ drawing=false; }
-  canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
-  canvas.addEventListener('touchstart',start,{passive:false}); canvas.addEventListener('touchmove',move,{passive:false}); canvas.addEventListener('touchend',end);
-  return {
-    isEmpty:()=>!dirty,
-    clear:()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); dirty=false; if(hint)hint.style.display='block'; },
-    dataUrl:()=> dirty ? canvas.toDataURL('image/png') : null
-  };
-}
-let pad1, pad2;
-
-// ---------- load the agreement ----------
-async function load(){
-  if(!PARCEL || !TOKEN){ fatal('This link is missing its parcel or access code. Please use the exact link that was sent to you.'); return; }
-  try{
-    const res = await fetch(SUBMIT_URL + '?action=agr&parcel=' + encodeURIComponent(PARCEL) + '&t=' + encodeURIComponent(TOKEN));
-    const j = await res.json();
-    if(!j.ok){ fatal(j.error || 'This agreement could not be loaded. Please check your link.'); return; }
-    REC = j;
-    ORIGINAL_BYTES = Uint8Array.from(atob(j.pdf), c=>c.charCodeAt(0));
-    $('whoHdr').textContent = j.name;
-    $('whoSub').textContent = 'Parcel ' + j.parcel + (j.address ? ' · ' + j.address : '');
-    $('date1').value = todayStr(); $('date2').value = todayStr();
-    $('loading').style.display='none'; $('app').style.display='block';
-    pad1 = makePad($('sig1'), $('hint1'));
-    pad2 = makePad($('sig2'), $('hint2'));
-    await renderPdf(ORIGINAL_BYTES.slice());
-  }catch(err){ fatal('Could not reach the server. Please check your connection and try again. ('+err+')'); }
+  function s(e){ e.preventDefault(); drawing=true; last=pos(e); if(hint)hint.style.display='none'; }
+  function m(e){ if(!drawing)return; e.preventDefault(); const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; dirty=true; }
+  function en(){ drawing=false; }
+  canvas.addEventListener('mousedown',s); canvas.addEventListener('mousemove',m); window.addEventListener('mouseup',en);
+  canvas.addEventListener('touchstart',s,{passive:false}); canvas.addEventListener('touchmove',m,{passive:false}); canvas.addEventListener('touchend',en);
+  return { isEmpty:()=>!dirty, clear:()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); dirty=false; if(hint)hint.style.display='block'; }, dataUrl:()=> dirty ? canvas.toDataURL('image/png') : null };
 }
 
 async function renderPdf(bytes){
@@ -193,8 +193,7 @@ async function renderPdf(bytes){
   const width = Math.min(host.clientWidth||760, 760);
   for(let n=1;n<=pdf.numPages;n++){
     const page = await pdf.getPage(n);
-    const vp0 = page.getViewport({scale:1});
-    const scale = width/vp0.width;
+    const scale = width/page.getViewport({scale:1}).width;
     const vp = page.getViewport({scale});
     const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
     host.appendChild(c);
@@ -206,8 +205,8 @@ async function renderPdf(bytes){
 async function buildSigned(){
   const { PDFDocument, StandardFonts, rgb } = PDFLib;
   const doc = await PDFDocument.load(ORIGINAL_BYTES.slice());
-  const font  = await doc.embedFont(StandardFonts.Helvetica);
-  const bold  = await doc.embedFont(StandardFonts.HelveticaBold);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const page = doc.addPage([612,792]);
   const blue = rgb(0.106,0.294,0.478), ink = rgb(0.11,0.15,0.20), gray = rgb(0.42,0.47,0.52);
   let y = 740;
@@ -221,7 +220,6 @@ async function buildSigned(){
   const wrap=(s,max,sz)=>{ const w=[],words=s.split(' '); let line=''; for(const wd of words){ const t=line?line+' '+wd:wd; if(font.widthOfTextAtSize(t,sz)>max){ w.push(line); line=wd; } else line=t; } if(line)w.push(line); return w; };
   wrap('The property owner(s) identified below have electronically reviewed the foregoing Property Owner Notice, Acknowledgment, and Temporary Construction Permission and agreed to its terms by signing below.',504,10).forEach(l=>{ txt(l,54,y,10,font,gray); y-=14; });
   y-=16;
-
   async function block(title, name, dateStr, phone, dataUrl){
     txt(title, 54, y, 11, bold, blue); y-=20;
     txt('Printed name:  ' + (name||''), 54, y, 11, font); y-=30;
@@ -252,12 +250,11 @@ async function submit(){
   if(pad1.isEmpty())           return err('Please sign in the signature box.');
   if(!$('consent').checked)    return err('Please check the acknowledgment box to agree to the terms.');
   if($('wantCopy').checked && !/\S+@\S+\.\S+/.test($('email').value)) return err('Please enter a valid email, or uncheck "email me a copy".');
-
   const btn=$('submit'); btn.disabled=true; btn.textContent='Submitting…';
   try{
     const pdfB64 = await buildSigned();
     const payload = {
-      type:'signature', parcel:PARCEL, token:TOKEN, pdf:pdfB64,
+      type:'signature', parcel:PARCEL, token:TOKEN, code:CODE, pdf:pdfB64,
       signer1:$('name1').value.trim(), phone1:$('phone1').value.trim(),
       signer2:($('owner2').style.display==='block'?$('name2').value.trim():''),
       phone2:($('owner2').style.display==='block'?$('phone2').value.trim():''),
@@ -267,7 +264,7 @@ async function submit(){
     const res = await fetch(SUBMIT_URL, { method:'POST', body: JSON.stringify(payload) });
     let j={ok:true}; try{ j=await res.json(); }catch(_){}
     if(j && j.ok===false){ btn.disabled=false; btn.textContent='Submit signed agreement'; return err(j.error||'Submission failed. Please try again.'); }
-    $('app').style.display='none';
+    hideAll();
     $('doneMsg').textContent = $('wantCopy').checked ? 'A signed copy has been emailed to you and to the project team.' : 'A signed copy has been sent to the project team.';
     $('done').style.display='block'; window.scrollTo(0,0);
   }catch(err2){
@@ -277,13 +274,19 @@ async function submit(){
 }
 
 // ---------- wiring ----------
-document.addEventListener('click',ev=>{
-  const c=ev.target.closest('.clear'); if(c){ (c.dataset.pad==='1'?pad1:pad2).clear(); }
-});
+document.addEventListener('click',ev=>{ const c=ev.target.closest('.clear'); if(c){ (c.dataset.pad==='1'?pad1:pad2).clear(); } });
 $('add2').addEventListener('click',()=>{ const o=$('owner2'); const show=o.style.display!=='block'; o.style.display=show?'block':'none'; $('add2').textContent=show?'– Remove second property owner':'+ Add a second property owner'; });
 $('wantCopy').addEventListener('change',e=>{ $('emailWrap').style.display=e.target.checked?'block':'none'; });
 $('submit').addEventListener('click',submit);
-load();
+$('codeInput').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase(); });
+$('codeInput').addEventListener('keydown',e=>{ if(e.key==='Enter') tryCode(); });
+$('openBtn').addEventListener('click',tryCode);
+function tryCode(){
+  const c=($('codeInput').value||'').trim().toUpperCase();
+  if(c.length<5){ $('splashErr').textContent='Please enter your 5-character code.'; $('splashErr').style.display='block'; return; }
+  CODE=c; openDoc('?action=agr&code='+encodeURIComponent(c), true);
+}
+start();
 </script>
 </body>
 </html>
