@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>650 South — Sign Your Agreement</title>
+<style>
+  :root{ --blue:#1b4b7a; --ink:#1d2733; --line:#d6dde4; --bg:#eef2f5; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:var(--blue);color:#fff;padding:16px 18px}
+  header h1{margin:0;font-size:18px;font-weight:700}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .wrap{max-width:820px;margin:0 auto;padding:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 10px;font-size:16px;color:var(--blue)}
+  .muted{color:#5a6775;font-size:13px}
+  #pdf canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;display:block}
+  label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+  input[type=text],input[type=tel],input[type=email]{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font-size:15px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:160px}
+  .pad-wrap{position:relative;margin-top:4px}
+  canvas.sig{width:100%;height:150px;border:1px dashed #9fb0c0;border-radius:6px;background:#fcfdff;touch-action:none;display:block}
+  .pad-hint{position:absolute;left:10px;top:10px;color:#aab6c2;font-size:13px;pointer-events:none}
+  .clear{background:none;border:0;color:var(--blue);font-size:13px;cursor:pointer;padding:4px 0;text-decoration:underline}
+  .chk{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;font-size:14px}
+  .chk input{margin-top:3px;width:18px;height:18px;flex:none}
+  button.primary{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:14px 20px;font-size:16px;font-weight:700;width:100%;cursor:pointer;margin-top:10px}
+  button.primary:disabled{opacity:.5;cursor:not-allowed}
+  .toggle{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:6px;padding:8px 12px;font-size:13px;cursor:pointer;margin-top:12px}
+  .err{background:#fde8e8;border:1px solid #f5b5b5;color:#9b1c1c;padding:10px 12px;border-radius:6px;font-size:14px;margin:10px 0}
+  .ok{background:#e7f6ec;border:1px solid #9bd5ac;color:#15663a;padding:16px;border-radius:8px}
+  .center{text-align:center}
+  #owner2{display:none}
+  .foot{font-size:12px;color:#6a7682;text-align:center;margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hurricane City · 650 South Roadway Improvements</h1>
+  <p>Property Owner Notice, Acknowledgment &amp; Temporary Construction Permission</p>
+</header>
+
+<div class="wrap">
+  <div id="loading" class="card center muted">Loading your agreement…</div>
+  <div id="fatal" class="card err" style="display:none"></div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <h2 id="whoHdr">Your agreement</h2>
+      <p class="muted" id="whoSub"></p>
+      <p class="muted">Please review the document below, then sign and submit at the bottom. A copy goes to the Sunrise Engineering project team automatically; you can also request a copy for yourself.</p>
+      <div id="pdf"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sign</h2>
+      <p class="muted">Property Owner 1</p>
+      <label for="name1">Printed name</label>
+      <input type="text" id="name1" autocomplete="name">
+      <div class="row">
+        <div>
+          <label for="phone1">Phone</label>
+          <input type="tel" id="phone1" autocomplete="tel">
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="text" id="date1" readonly>
+        </div>
+      </div>
+      <label>Signature <span class="muted">(draw with finger or mouse)</span></label>
+      <div class="pad-wrap">
+        <canvas class="sig" id="sig1"></canvas>
+        <span class="pad-hint" id="hint1">Sign here</span>
+      </div>
+      <button type="button" class="clear" data-pad="1">Clear signature</button>
+
+      <button type="button" class="toggle" id="add2">+ Add a second property owner</button>
+
+      <div id="owner2">
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <p class="muted">Property Owner 2</p>
+        <label for="name2">Printed name</label>
+        <input type="text" id="name2">
+        <div class="row">
+          <div>
+            <label for="phone2">Phone</label>
+            <input type="tel" id="phone2">
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="text" id="date2" readonly>
+          </div>
+        </div>
+        <label>Signature</label>
+        <div class="pad-wrap">
+          <canvas class="sig" id="sig2"></canvas>
+          <span class="pad-hint" id="hint2">Sign here</span>
+        </div>
+        <button type="button" class="clear" data-pad="2">Clear signature</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="consent">
+        <span>I have read the agreement above and I acknowledge and agree to its terms. I am authorized to sign for this property.</span></label>
+      <label class="chk"><input type="checkbox" id="wantCopy">
+        <span>Email me a copy of my signed agreement.</span></label>
+      <div id="emailWrap" style="display:none">
+        <label for="email">Your email</label>
+        <input type="email" id="email" autocomplete="email">
+      </div>
+      <div id="formErr" class="err" style="display:none"></div>
+      <button type="button" class="primary" id="submit">Submit signed agreement</button>
+    </div>
+  </div>
+
+  <div id="done" class="card ok center" style="display:none">
+    <h2 style="margin-top:0">✓ Thank you — your agreement has been submitted.</h2>
+    <p id="doneMsg"></p>
+    <p class="muted">You may close this page.</p>
+  </div>
+
+  <p class="foot">Questions? 435-743-1160 · info@650sHurricane.com</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycby3Mk3Zn6SL2dr27rvGGErzIGQsZpwcB42WwH28dppcRbPpLT7j-vnxR0QZUADXMWO6/exec';
+
+const qs = new URLSearchParams(location.search);
+const PARCEL = qs.get('parcel');
+const TOKEN  = qs.get('t');
+let ORIGINAL_BYTES = null;   // Uint8Array of the blank agreement
+let REC = null;
+
+const $ = id => document.getElementById(id);
+function fatal(m){ $('loading').style.display='none'; $('fatal').style.display='block'; $('fatal').textContent = m; }
+function todayStr(){ const d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); }
+
+// ---------- signature pads ----------
+function makePad(canvas, hint){
+  const ctx = canvas.getContext('2d');
+  let drawing=false, dirty=false, last=null;
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    const scale = window.devicePixelRatio||1;
+    canvas.width = r.width*scale; canvas.height = r.height*scale;
+    ctx.scale(scale,scale); ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#10243a';
+  }
+  setTimeout(resize,0); window.addEventListener('resize',()=>{ /* keep simple: no resize-redraw */ });
+  function pos(e){ const r=canvas.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; }
+  function start(e){ e.preventDefault(); drawing=true; last=pos(e); if(hint)hint.style.display='none'; }
+  function move(e){ if(!drawing)return; e.preventDefault(); const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; dirty=true; }
+  function end(){ drawing=false; }
+  canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+  canvas.addEventListener('touchstart',start,{passive:false}); canvas.addEventListener('touchmove',move,{passive:false}); canvas.addEventListener('touchend',end);
+  return {
+    isEmpty:()=>!dirty,
+    clear:()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); dirty=false; if(hint)hint.style.display='block'; },
+    dataUrl:()=> dirty ? canvas.toDataURL('image/png') : null
+  };
+}
+let pad1, pad2;
+
+// ---------- load the agreement ----------
+async function load(){
+  if(!PARCEL || !TOKEN){ fatal('This link is missing its parcel or access code. Please use the exact link that was sent to you.'); return; }
+  try{
+    const res = await fetch(SUBMIT_URL + '?action=agr&parcel=' + encodeURIComponent(PARCEL) + '&t=' + encodeURIComponent(TOKEN));
+    const j = await res.json();
+    if(!j.ok){ fatal(j.error || 'This agreement could not be loaded. Please check your link.'); return; }
+    REC = j;
+    ORIGINAL_BYTES = Uint8Array.from(atob(j.pdf), c=>c.charCodeAt(0));
+    $('whoHdr').textContent = j.name;
+    $('whoSub').textContent = 'Parcel ' + j.parcel + (j.address ? ' · ' + j.address : '');
+    $('date1').value = todayStr(); $('date2').value = todayStr();
+    $('loading').style.display='none'; $('app').style.display='block';
+    pad1 = makePad($('sig1'), $('hint1'));
+    pad2 = makePad($('sig2'), $('hint2'));
+    await renderPdf(ORIGINAL_BYTES.slice());
+  }catch(err){ fatal('Could not reach the server. Please check your connection and try again. ('+err+')'); }
+}
+
+async function renderPdf(bytes){
+  const pdfjsLib = window['pdfjsLib'];
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({data:bytes}).promise;
+  const host = $('pdf'); host.innerHTML='';
+  const width = Math.min(host.clientWidth||760, 760);
+  for(let n=1;n<=pdf.numPages;n++){
+    const page = await pdf.getPage(n);
+    const vp0 = page.getViewport({scale:1});
+    const scale = width/vp0.width;
+    const vp = page.getViewport({scale});
+    const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height;
+    host.appendChild(c);
+    await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+  }
+}
+
+// ---------- build the signed PDF (appended signature page) ----------
+async function buildSigned(){
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const doc = await PDFDocument.load(ORIGINAL_BYTES.slice());
+  const font  = await doc.embedFont(StandardFonts.Helvetica);
+  const bold  = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.addPage([612,792]);
+  const blue = rgb(0.106,0.294,0.478), ink = rgb(0.11,0.15,0.20), gray = rgb(0.42,0.47,0.52);
+  let y = 740;
+  const txt=(s,x,yy,sz,f,col)=>page.drawText(s,{x,y:yy,size:sz,font:f||font,color:col||ink});
+  txt('DIGITAL SIGNATURE', 54, y, 16, bold, blue); y-=18;
+  txt('Approach & Construct Acknowledgment — Hurricane City 650 South', 54, y, 10, font, gray); y-=28;
+  txt('Property Owner:  ' + REC.name, 54, y, 11, bold); y-=16;
+  txt('Parcel ID:  ' + REC.parcel, 54, y, 11, font); y-=16;
+  if(REC.address){ txt('Property Address:  ' + REC.address, 54, y, 11, font); y-=16; }
+  y-=10;
+  const wrap=(s,max,sz)=>{ const w=[],words=s.split(' '); let line=''; for(const wd of words){ const t=line?line+' '+wd:wd; if(font.widthOfTextAtSize(t,sz)>max){ w.push(line); line=wd; } else line=t; } if(line)w.push(line); return w; };
+  wrap('The property owner(s) identified below have electronically reviewed the foregoing Property Owner Notice, Acknowledgment, and Temporary Construction Permission and agreed to its terms by signing below.',504,10).forEach(l=>{ txt(l,54,y,10,font,gray); y-=14; });
+  y-=16;
+
+  async function block(title, name, dateStr, phone, dataUrl){
+    txt(title, 54, y, 11, bold, blue); y-=20;
+    txt('Printed name:  ' + (name||''), 54, y, 11, font); y-=30;
+    txt('Signature:', 54, y, 11, font);
+    if(dataUrl){ const png=await doc.embedPng(dataUrl); const dims=png.scale(1); const h=34; const w=Math.min(dims.width*(h/dims.height),240); page.drawImage(png,{x:120,y:y-6,width:w,height:h}); }
+    page.drawLine({start:{x:120,y:y-10},end:{x:420,y:y-10},thickness:0.7,color:gray}); y-=34;
+    txt('Date:  ' + (dateStr||''), 54, y, 11, font);
+    txt('Phone:  ' + (phone||''), 280, y, 11, font); y-=32;
+  }
+  await block('Property Owner 1', $('name1').value.trim(), $('date1').value, $('phone1').value.trim(), pad1.dataUrl());
+  if($('owner2').style.display==='block' && !pad2.isEmpty()){
+    await block('Property Owner 2', $('name2').value.trim(), $('date2').value, $('phone2').value.trim(), pad2.dataUrl());
+  }
+  y=Math.min(y,150);
+  const when=new Date().toLocaleString();
+  wrap('Signed electronically on '+when+' via survey.650sHurricane.com. By submitting, the signer(s) acknowledged and agreed to the terms of the agreement above.',504,9).forEach(l=>{ txt(l,54,y,9,font,gray); y-=12; });
+  y-=8; txt('Questions: 435-743-1160  |  info@650sHurricane.com', 54, y, 9, font, gray);
+  const out = await doc.save();
+  let bin=''; const CH=0x8000; for(let i=0;i<out.length;i+=CH){ bin+=String.fromCharCode.apply(null,out.subarray(i,i+CH)); }
+  return btoa(bin);
+}
+
+// ---------- submit ----------
+async function submit(){
+  const e=$('formErr'); e.style.display='none';
+  const err=m=>{ e.textContent=m; e.style.display='block'; window.scrollTo(0,document.body.scrollHeight); };
+  if(!$('name1').value.trim()) return err('Please enter the printed name of Property Owner 1.');
+  if(pad1.isEmpty())           return err('Please sign in the signature box.');
+  if(!$('consent').checked)    return err('Please check the acknowledgment box to agree to the terms.');
+  if($('wantCopy').checked && !/\S+@\S+\.\S+/.test($('email').value)) return err('Please enter a valid email, or uncheck "email me a copy".');
+
+  const btn=$('submit'); btn.disabled=true; btn.textContent='Submitting…';
+  try{
+    const pdfB64 = await buildSigned();
+    const payload = {
+      type:'signature', parcel:PARCEL, token:TOKEN, pdf:pdfB64,
+      signer1:$('name1').value.trim(), phone1:$('phone1').value.trim(),
+      signer2:($('owner2').style.display==='block'?$('name2').value.trim():''),
+      phone2:($('owner2').style.display==='block'?$('phone2').value.trim():''),
+      email:$('email').value.trim(), wantCopy:$('wantCopy').checked, consent:true,
+      ua:navigator.userAgent
+    };
+    const res = await fetch(SUBMIT_URL, { method:'POST', body: JSON.stringify(payload) });
+    let j={ok:true}; try{ j=await res.json(); }catch(_){}
+    if(j && j.ok===false){ btn.disabled=false; btn.textContent='Submit signed agreement'; return err(j.error||'Submission failed. Please try again.'); }
+    $('app').style.display='none';
+    $('doneMsg').textContent = $('wantCopy').checked ? 'A signed copy has been emailed to you and to the project team.' : 'A signed copy has been sent to the project team.';
+    $('done').style.display='block'; window.scrollTo(0,0);
+  }catch(err2){
+    btn.disabled=false; btn.textContent='Submit signed agreement';
+    e.textContent='Could not submit. Please check your connection and try again. ('+err2+')'; e.style.display='block';
+  }
+}
+
+// ---------- wiring ----------
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest('.clear'); if(c){ (c.dataset.pad==='1'?pad1:pad2).clear(); }
+});
+$('add2').addEventListener('click',()=>{ const o=$('owner2'); const show=o.style.display!=='block'; o.style.display=show?'block':'none'; $('add2').textContent=show?'– Remove second property owner':'+ Add a second property owner'; });
+$('wantCopy').addEventListener('change',e=>{ $('emailWrap').style.display=e.target.checked?'block':'none'; });
+$('submit').addEventListener('click',submit);
+load();
+</script>
+</body>
+</html>
